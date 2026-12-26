@@ -1,0 +1,20 @@
+name: dartask
+description: Minimalist command-line todo manager with interactive shell and JSON persistence powered by Dart.
+version: 0.1.0
+repository: https://github.com/Lahanig/dartask
+
+environment:
+  sdk: ^3.14.3
+
+# Add regular dependencies here.
+dependencies:
+  args: ^2.7.0
+  dart_console: ^5.1.2
+  path: ^1.9.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6 
+
+executables:
+  dt: dartask
