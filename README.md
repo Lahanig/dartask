@@ -16,7 +16,7 @@ Minimalist Linux command-line and interactive REPL task manager with local JSON 
 Requires the [Dart SDK](https://dart.dev).
 
 ```bash
-git clone https://github.com
+git clone https://github.com/Lahanig/dartask
 cd dartask
 dart pub get
 ./build_bin.sh
