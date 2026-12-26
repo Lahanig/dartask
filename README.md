@@ -11,12 +11,28 @@ Minimalist Linux command-line and interactive REPL task manager with local JSON 
 
 ## Installation
 
+### Arch Linux (PKGBUILD)
+
+Clone the repository and build/install the package using the provided script (builds cleanly in `/tmp` without cluttering the source directory):
+
+```bash
+git clone https://github.com
+cd dartask
+./build_pkg.sh
+```
+
+Or build manually with `makepkg`:
+
+```bash
+makepkg -si
+```
+
 ### Build from Source
 
 Requires the [Dart SDK](https://dart.dev).
 
 ```bash
-git clone https://github.com/Lahanig/dartask
+git clone https://github.com
 cd dartask
 dart pub get
 ./build_bin.sh
