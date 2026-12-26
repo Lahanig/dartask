@@ -16,7 +16,7 @@ Minimalist Linux command-line and interactive REPL task manager with local JSON 
 Clone the repository and build/install the package using the provided script (builds cleanly in `/tmp` without cluttering the source directory):
 
 ```bash
-git clone https://github.com
+git clone https://github.com/Lahanig/dartask
 cd dartask
 ./build_pkg.sh
 ```
@@ -32,7 +32,7 @@ makepkg -si
 Requires the [Dart SDK](https://dart.dev).
 
 ```bash
-git clone https://github.com
+git clone https://github.com/Lahanig/dartask
 cd dartask
 dart pub get
 ./build_bin.sh
@@ -64,10 +64,10 @@ dt --help
 Run `dt` without arguments to enter the interactive shell:
 
 ```text
-$ dt
-todo> add "Write unit tests" 1
-todo> ls
-todo> exit
+dt
+$ add "Write unit tests" 1
+$ ls
+$ exit
 ```
 
 ## Testing
