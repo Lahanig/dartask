@@ -1,7 +1,7 @@
 import 'package:dart_console/dart_console.dart';
 import 'package:args/command_runner.dart';
 import 'package:dartask/commands/add_command.dart';
-import 'package:dartask/commands/print_command.dart';
+import 'package:dartask/commands/list_command.dart';
 import 'package:dartask/services/todo_service.dart';
 import 'package:dartask/utils/tokenizer.dart';
 
@@ -9,7 +9,7 @@ void main(List<String> arguments) async {
   final service = TodoService();
   final runner = CommandRunner<void>('dt', 'CLI todo list')
     ..addCommand(AddCommand(service))
-    ..addCommand(PrintCommand(service));
+    ..addCommand(ListCommand(service));
 
   if (arguments.isNotEmpty) {
     await _runSafe(runner, arguments);

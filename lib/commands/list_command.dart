@@ -3,7 +3,7 @@ import 'package:dart_console/dart_console.dart';
 
 import '../services/todo_service.dart';
 
-class PrintCommand extends Command<void> {
+class ListCommand extends Command<void> {
   final TodoService service;
 
   @override
@@ -12,7 +12,7 @@ class PrintCommand extends Command<void> {
   @override
   final description = "print todo list";
 
-  PrintCommand(this.service);
+  ListCommand(this.service);
 
   @override
   void run() {
