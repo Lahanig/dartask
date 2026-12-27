@@ -1,37 +1,59 @@
+import 'dart:io';
+
 import 'package:dart_console/dart_console.dart';
 import 'package:args/command_runner.dart';
 import 'package:dartask/commands/add_command.dart';
 import 'package:dartask/commands/list_command.dart';
+import 'package:dartask/commands/remove_command.dart';
 import 'package:dartask/services/todo_service.dart';
 import 'package:dartask/utils/tokenizer.dart';
 
-void main(List<String> arguments) async {
+Future<void> main(List<String> arguments) async {
   final service = TodoService();
-  final runner = CommandRunner<void>('dt', 'CLI todo list')
+  final runner = CommandRunner<void>('dt', 'dartask')
     ..addCommand(AddCommand(service))
+    ..addCommand(RemoveCommand(service))
     ..addCommand(ListCommand(service));
 
-  if (arguments.isNotEmpty) {
-    await _runSafe(runner, arguments);
-    return;
-  }
+  runner.argParser.addFlag(
+    "interactive",
+    abbr: 'i',
+    negatable: false,
+    help: 'Run in interactive REPL mode after executing the command.',
+  );
 
-  final console = Console();
+  try {
+    final results = runner.parse(arguments);
+    final forceInteractive = results['interactive'] as bool;
+    final hasCommand = results.command != null;
 
-  console.clearScreen();
-  console.resetCursorPosition();
+    if (hasCommand) {
+      await _runSafe(runner, arguments);
+      if (!forceInteractive) return;
+    }
 
-  console.setForegroundColor(ConsoleColor.green);
-  console.writeLine("Welcome to CLI!", TextAlignment.left);
-  console.resetColorAttributes();
+    final console = Console();
 
-  while (true) {
-    console.write('\$ ');
-    final line = console.readLine(cancelOnBreak: true);
-    if (line == null || line.trim() == 'exit') break;
-    if (line.trim().isEmpty) continue;
+    if (!hasCommand) {
+      console.clearScreen();
+      console.resetCursorPosition();
+    }
 
-    await _runSafe(runner, tokenize(line));
+    console.setForegroundColor(ConsoleColor.green);
+    console.writeLine("Welcome to CLI!", TextAlignment.left);
+    console.resetColorAttributes();
+
+    while (true) {
+      console.write('\$ ');
+      final line = console.readLine(cancelOnBreak: true);
+      if (line == null || line.trim() == 'exit') break;
+      if (line.trim().isEmpty) continue;
+
+      await _runSafe(runner, tokenize(line));
+    }
+  } on UsageException catch (e) {
+    print(e.message);
+    exitCode = 64;
   }
 }
 

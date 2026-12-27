@@ -49,6 +49,20 @@ class TodoService {
     return todo;
   }
 
+  bool remove(int id) {
+    final initialLength = _todos.length;
+    _todos.removeWhere((item) => item.id == id);
+
+    if (_todos.length == initialLength) {
+      // Nothing matched; handle the error (throw an exception or return false)
+      throw StateError('Todo with id $id not found');
+    }
+
+    _save();
+
+    return true;
+  }
+
   List<Todo> getTodos() {
     return todos;
   }
