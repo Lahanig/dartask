@@ -63,6 +63,36 @@ class TodoService {
     return true;
   }
 
+  Todo edit(int id, {String? newTitle, int? newPriority, bool? newStatus}) {
+    final todo = getById(id);
+
+    if (newTitle != null) {
+      todo.title = newTitle;
+    }
+
+    if (newPriority != null) {
+      todo.priority = newPriority;
+    }
+
+    if (newStatus != null) {
+      todo.isDone = newStatus;
+    }
+
+    _save();
+
+    return todo;
+  }
+
+  Todo getById(int id) {
+    final index = _todos.indexWhere((t) => t.id == id);
+
+    if (index == -1) {
+      throw StateError('Task [$id] not found');
+    }
+
+    return _todos[index];
+  }
+
   List<Todo> getTodos() {
     return todos;
   }

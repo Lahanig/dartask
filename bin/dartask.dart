@@ -5,6 +5,7 @@ import 'package:args/command_runner.dart';
 import 'package:dartask/commands/add_command.dart';
 import 'package:dartask/commands/list_command.dart';
 import 'package:dartask/commands/remove_command.dart';
+import 'package:dartask/commands/edit_command.dart';
 import 'package:dartask/services/todo_service.dart';
 import 'package:dartask/utils/tokenizer.dart';
 
@@ -13,7 +14,8 @@ Future<void> main(List<String> arguments) async {
   final runner = CommandRunner<void>('dt', 'dartask')
     ..addCommand(AddCommand(service))
     ..addCommand(RemoveCommand(service))
-    ..addCommand(ListCommand(service));
+    ..addCommand(ListCommand(service))
+    ..addCommand(EditCommand(service));
 
   runner.argParser.addFlag(
     "interactive",
@@ -61,6 +63,8 @@ Future<void> _runSafe(CommandRunner<void> runner, List<String> args) async {
   try {
     await runner.run(args);
   } on UsageException catch (e) {
+    print(e.message);
+  } on StateError catch (e) {
     print(e.message);
   }
 }

@@ -1,8 +1,8 @@
 class Todo {
   final int id;
-  final String title;
-  final int priority;
-  final bool isDone;
+  String title;
+  int priority;
+  bool isDone;
 
   Todo({
     required this.id,
