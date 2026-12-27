@@ -1,84 +1,103 @@
 # dartask
 
-Minimalist Linux command-line and interactive REPL task manager with local JSON persistence, powered by Dart.
+A fast, lightweight CLI and interactive REPL task manager written in Dart for Linux.
 
 ## Features
 
-- **Dual Mode:** Run commands directly from your terminal (`dt add ...`) or launch an interactive shell (`dt`).
-- **Zero-Dependency Native Binary:** Compiles into a single standalone Linux executable (`dt`) via `dart compile exe`.
-- **Local JSON Storage:** Automatically saves and loads tasks from `~/.local/share/dartask/tasks.json`.
-- **Formatted Table Output:** Clean terminal tables powered by `dart_console`.
+- **CLI & Interactive REPL**: Run single commands directly from your shell or launch an interactive session.
+- **Persistent JSON Storage**: Automatically saves your tasks locally.
+- **Task Management**: Create, list, edit (title, priority, completion status), and delete tasks by ID.
+- **Native Binary**: Compiles to a standalone executable (`dt`) with no runtime dependencies required.
 
 ## Installation
 
-### Arch Linux (PKGBUILD)
+### Arch Linux (Pre-built Package)
 
-Clone the repository and build/install the package using the provided script (builds cleanly in `/tmp` without cluttering the source directory):
-
-```bash
-git clone https://github.com/Lahanig/dartask
-cd dartask
-./build_pkg.sh
-```
-
-Or build manually with `makepkg`:
+Download the latest `.pkg.tar.zst` package from the [Releases](https://github.com/Lahanig/dartask/releases) page and install it via `pacman`:
 
 ```bash
-makepkg -si
+wget https://github.com/Lahanig/dartask/releases/download/v0.3.0/dartask-0.3.0-1-x86_64.pkg.tar.zst
+sudo pacman -U dartask-0.3.0-1-x86_64.pkg.tar.zst
 ```
 
 ### Build from Source
 
-Requires the [Dart SDK](https://dart.dev).
+Requires the [Dart SDK](https://dart.dev/get-dart).
 
 ```bash
-git clone https://github.com/Lahanig/dartask
+git clone https://github.com/Lahanig/dartask.git
 cd dartask
 dart pub get
-./build_bin.sh
 ```
 
-Install the compiled binary to your `PATH`:
+#### Build Arch Linux Package (`PKGBUILD`)
 
 ```bash
-install -Dm755 build/dt ~/.local/bin/dt
+./build_pkg.sh
+```
+
+#### Build Standalone Binary Only
+
+```bash
+./build_bin.sh
 ```
 
 ## Usage
 
-### Direct CLI Mode
+### Interactive Mode (REPL)
+
+Launch the interactive shell:
 
 ```bash
-# Add a new task with an optional priority (default: 1)
-dt add "Grab coffee" 2
+dt
+```
+
+Launch interactive mode and immediately execute an initial command:
+
+```bash
+dt -i ls
+```
+
+Inside the REPL, type commands without the `dt` prefix (type `exit` or press `Ctrl+C` to quit):
+
+```text
+Welcome to CLI!
+$ add Buy groceries -p 2
+$ ls
+$ edit 1 -s true
+$ exit
+```
+
+### Commands
+
+| Command | Arguments & Options | Description |
+| :--- | :--- | :--- |
+| `add` | `<text> [-p <priority>]` | Add a new task with an optional priority |
+| `ls` | — | List all tasks in a formatted table |
+| `edit` | `<id> [text] [-p <priority>] [-s <true\|false>]` | Update task text, priority, or status |
+| `rm` | `<id>` | Remove a task by its ID |
+| `help` | `[command]` | Show help information |
+
+### Examples
+
+```bash
+# Add a new task
+dt add "Finish README update" -p 1
 
 # List all tasks
 dt ls
 
-# Show help
-dt --help
-```
+# Edit task text, priority, and status
+dt edit 1 "Update docs for v0.3.0" -p 2 -s true
 
-### Interactive REPL Mode
+# Update only priority or completion status
+dt edit 1 -p 3
+dt edit 1 -s false
 
-Run `dt` without arguments to enter the interactive shell:
-
-```text
-dt
-$ add "Write unit tests" 1
-$ ls
-$ exit
-```
-
-## Testing
-
-Run the unit test suite:
-
-```bash
-dart test
+# Remove a task
+dt rm 1
 ```
 
 ## License
 
-This project is licensed under the [GNU General Public License v3.0](LICENSE).
-
+This project is licensed under the **GNU General Public License v3.0** — see the [LICENSE](LICENSE) file for details.
