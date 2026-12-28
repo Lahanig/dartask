@@ -43,7 +43,7 @@ void main() {
         'id': 2,
         'title': 'Write tests',
         'priority': 3,
-        'status': 'inProgress',
+        'status': 'in Progress',
       });
     });
 
