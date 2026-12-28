@@ -9,7 +9,7 @@ class RemoveCommand extends Command<void> {
   final name = "rm";
 
   @override
-  final description = "remove todo by id";
+  final description = "Remove task: rm <id>";
 
   RemoveCommand(this.service);
 
@@ -17,13 +17,16 @@ class RemoveCommand extends Command<void> {
   void run() {
     final args = argResults!.rest;
     if (args.isEmpty) {
-      usageException('Provide the id of the task.');
+      usageException('Error: task ID is required.');
     }
 
-    final id = args[0];
+    final int? id = int.tryParse(args[0]);
+    if (id == null) {
+      usageException('Error: invalid task ID "${args[0]}".');
+    }
 
-    service.remove(int.parse(id));
+    service.remove(id);
 
-    print('Removed [$id]');
+    print('Removed [#$id]');
   }
 }
