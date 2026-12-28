@@ -46,7 +46,7 @@ Future<void> main(List<String> arguments) async {
     console.resetColorAttributes();
 
     while (true) {
-      console.write('\$ ');
+      console.write('dartask >');
       final line = console.readLine(cancelOnBreak: true);
       if (line == null || line.trim() == 'exit') break;
       if (line.trim().isEmpty) continue;
