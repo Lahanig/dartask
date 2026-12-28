@@ -9,24 +9,37 @@ class AddCommand extends Command<void> {
   final name = 'add';
 
   @override
-  final description = 'Add task: add "<text>" [priority]';
+  final description = 'Add task: add <text> [-p priority]';
 
-  AddCommand(this.service);
+  AddCommand(this.service) {
+    argParser.addOption('priority', abbr: 'p', help: 'Priority for the task');
+  }
 
   @override
   void run() {
     final args = argResults!.rest;
     if (args.isEmpty) {
-      usageException('Provide the text of the task.');
+      usageException('Error: task title is required.');
     }
 
-    final title = args[0];
-    final priority = args.length > 1 ? int.tryParse(args[1]) ?? 1 : 1;
+    final title = args.join(' ').trim();
+
+    if (title.isEmpty) {
+      usageException('Error: task title cannot be empty.');
+    }
+
+    final rawPriority = argResults!['priority'] as String?;
+
+    if (rawPriority != null && int.tryParse(rawPriority) == null) {
+      usageException('Error: priority must be a valid integer.');
+    }
+
+    final priority = int.tryParse(rawPriority ?? '') ?? 1;
 
     final created = service.add(title, priority);
 
     print(
-      'Added [#${created.id}]: "${created.title}" (priority ${created.priority})',
+      'Added [#${created.id}]: "${created.title}" (priority: ${created.priority})',
     );
   }
 }

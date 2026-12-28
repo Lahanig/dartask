@@ -69,10 +69,10 @@ dt
 Inside the REPL, omit the `dt` prefix:
 
 ```text
-dartask > add "Write unit tests" -p 5
-dartask > edit 2 -s in-progress
-dartask > ls
-dartask > exit
+[dartask]$ add "Write unit tests" -p 5
+[dartask]$ edit 2 -s in-progress
+[dartask]$ ls
+[dartask]$ exit
 ```
 
 ## License

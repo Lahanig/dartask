@@ -64,7 +64,7 @@ class EditCommand extends Command<void> {
 
     print(
       'Edited [#${edited.id}]: "${edited.title}" '
-      '(priority ${edited.priority}) (status ${edited.status.label})',
+      '(priority: ${edited.priority}) (status: ${edited.status.label})',
     );
   }
 }

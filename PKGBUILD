@@ -1,6 +1,6 @@
 # Maintainer: Kaibi <40522793+Lahanig@users.noreply.github.com>
 pkgname=dartask
-pkgver=0.4.0
+pkgver=0.4.1
 pkgrel=1
 pkgdesc="Minimalist command-line todo manager with interactive shell and JSON persistence, powered by Dart"
 arch=('x86_64' 'aarch64')
