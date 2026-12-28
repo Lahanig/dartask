@@ -4,47 +4,61 @@ A fast, lightweight CLI and interactive REPL task manager written in Dart for Li
 
 ## Features
 
-- **CLI & Interactive REPL**: Run single commands directly from your shell or launch an interactive session.
-- **Persistent JSON Storage**: Automatically saves your tasks locally.
-- **Task Management**: Create, list, edit (title, priority, completion status), and delete tasks by ID.
-- **Native Binary**: Compiles to a standalone executable (`dt`) with no runtime dependencies required.
+- **Dual Mode:** Run single commands directly from your shell or launch an interactive REPL session.
+- **Persistent Storage:** Automatically saves tasks locally in JSON format.
+- **Task Management:** Add, list, edit, and remove tasks with customizable priorities and statuses (`pending`, `in-progress`, `done`).
+- **Fixed Task IDs:** Task IDs remain permanent even after deleting other tasks.
 
 ## Installation
 
-### Arch Linux (Pre-built Package)
+### Arch Linux (PKGBUILD)
 
-Download the latest `.pkg.tar.zst` package from the [Releases](https://github.com/Lahanig/dartask/releases) page and install it via `pacman`:
-
-```bash
-wget https://github.com/Lahanig/dartask/releases/download/v0.3.0/dartask-0.3.0-1-x86_64.pkg.tar.zst
-sudo pacman -U dartask-0.3.0-1-x86_64.pkg.tar.zst
-```
-
-### Build from Source
-
-Requires the [Dart SDK](https://dart.dev/get-dart).
+Clone the repository and use the provided build script to package and install `dt`:
 
 ```bash
 git clone https://github.com/Lahanig/dartask.git
 cd dartask
-dart pub get
-```
-
-#### Build Arch Linux Package (`PKGBUILD`)
-
-```bash
 ./build_pkg.sh
 ```
 
-#### Build Standalone Binary Only
+### Build from Source
+
+Compile the native executable directly using the Dart SDK:
 
 ```bash
+git clone https://github.com/Lahanig/dartask.git
+cd dartask
 ./build_bin.sh
 ```
 
+The compiled binary will be available at `./build/dt`.
+
 ## Usage
 
-### Interactive Mode (REPL)
+You can run `dt` with subcommands directly from your terminal or enter the interactive REPL by running `dt` without arguments (or with `-i` / `--interactive`).
+
+### Commands
+
+- **Add a task:**
+  ```bash
+  dt add "Finish CLI parser" -p 10
+  ```
+- **List all tasks:**
+  ```bash
+  dt ls
+  ```
+- **Edit a task** (update text, priority, or status):
+  ```bash
+  dt edit 1 "Refactor TodoService" -p 20 -s in-progress
+  dt edit 1 -s done
+  ```
+  *Supported statuses:* `pending`, `in-progress` (or `inProgress`), `done`.
+- **Remove a task:**
+  ```bash
+  dt rm 1
+  ```
+
+### Interactive REPL
 
 Launch the interactive shell:
 
@@ -52,52 +66,15 @@ Launch the interactive shell:
 dt
 ```
 
-Launch interactive mode and immediately execute an initial command:
-
-```bash
-dt -i ls
-```
-
-Inside the REPL, type commands without the `dt` prefix (type `exit` or press `Ctrl+C` to quit):
+Inside the REPL, omit the `dt` prefix:
 
 ```text
-Welcome to CLI!
-$ add Buy groceries -p 2
-$ ls
-$ edit 1 -s true
-$ exit
-```
-
-### Commands
-
-| Command | Arguments & Options | Description |
-| :--- | :--- | :--- |
-| `add` | `<text> [-p <priority>]` | Add a new task with an optional priority |
-| `ls` | — | List all tasks in a formatted table |
-| `edit` | `<id> [text] [-p <priority>] [-s <true\|false>]` | Update task text, priority, or status |
-| `rm` | `<id>` | Remove a task by its ID |
-| `help` | `[command]` | Show help information |
-
-### Examples
-
-```bash
-# Add a new task
-dt add "Finish README update" -p 1
-
-# List all tasks
-dt ls
-
-# Edit task text, priority, and status
-dt edit 1 "Update docs for v0.3.0" -p 2 -s true
-
-# Update only priority or completion status
-dt edit 1 -p 3
-dt edit 1 -s false
-
-# Remove a task
-dt rm 1
+dartask > add "Write unit tests" -p 5
+dartask > edit 2 -s in-progress
+dartask > ls
+dartask > exit
 ```
 
 ## License
 
-This project is licensed under the **GNU General Public License v3.0** — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the [GNU General Public License v3.0](LICENSE).
