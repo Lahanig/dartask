@@ -5,9 +5,22 @@ import 'package:args/command_runner.dart';
 import 'package:dart_console/dart_console.dart';
 
 import '../services/todo_service.dart';
+import '../models/todo.dart';
 
 class ListCommand extends Command<void> {
   final TodoService service;
+
+  String _formatTitle(Todo todo) {
+    if (!stdout.hasTerminal || Platform.environment.containsKey('NO_COLOR')) {
+      return todo.title;
+    }
+
+    if (todo.status == TodoStatus.done) {
+      return '\x1B[9m\x1B[90m${todo.title}\x1B[0m';
+    }
+
+    return todo.title;
+  }
 
   @override
   final name = "ls";
@@ -54,7 +67,12 @@ class ListCommand extends Command<void> {
       ..insertColumn(header: 'Status');
 
     for (var todo in todos) {
-      table.insertRow([todo.id, todo.title, todo.priority, todo.status.label]);
+      table.insertRow([
+        todo.id,
+        _formatTitle(todo),
+        todo.priority.toString(),
+        todo.status.label,
+      ]);
     }
 
     print(table.render());

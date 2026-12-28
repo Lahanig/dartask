@@ -1,6 +1,6 @@
 # Maintainer: Kaibi <40522793+Lahanig@users.noreply.github.com>
 pkgname=dartask
-pkgver=0.4.1
+pkgver=0.4.2
 pkgrel=1
 pkgdesc="Minimalist command-line todo manager with interactive shell and JSON persistence, powered by Dart"
 arch=('x86_64' 'aarch64')
@@ -19,7 +19,9 @@ prepare() {
 
 build() {
   cd "$pkgname-$pkgver"
-  ./build_bin.sh
+  dart pub get --offline
+  mkdir -p build
+  dart compile exe -DVERSION="$pkgver" bin/dartask.dart -o build/dt
 }
 
 check() {

@@ -10,6 +10,10 @@ import 'package:dartask/services/todo_service.dart';
 import 'package:dartask/utils/tokenizer.dart';
 
 Future<void> main(List<String> arguments) async {
+  const String appVersion = String.fromEnvironment(
+    'VERSION',
+    defaultValue: 'dev',
+  );
   final service = TodoService();
   final runner = CommandRunner<void>('dt', 'dartask')
     ..addCommand(AddCommand(service))
@@ -42,7 +46,10 @@ Future<void> main(List<String> arguments) async {
     }
 
     console.setForegroundColor(ConsoleColor.green);
-    console.writeLine("Welcome to CLI!", TextAlignment.left);
+    console.writeLine(
+      '\x1B[1;35mdartask\x1B[0m \x1B[90mv$appVersion\x1B[0m — Type \x1B[36mhelp\x1B[0m for commands or \x1B[36mexit\x1B[0m to quit.\n',
+      TextAlignment.left,
+    );
     console.resetColorAttributes();
 
     while (true) {
