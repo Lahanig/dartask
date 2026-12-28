@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:args/command_runner.dart';
 import 'package:dart_console/dart_console.dart';
 
@@ -12,11 +15,34 @@ class ListCommand extends Command<void> {
   @override
   final description = "print todo list";
 
-  ListCommand(this.service);
+  ListCommand(this.service) {
+    argParser.addFlag(
+      'json',
+      negatable: false,
+      help: 'Output the list of tasks in JSON format (convenient for widgets)',
+    );
+  }
 
   @override
   void run() {
-    final console = Console();
+    final todos = service.getTodos();
+    final isJson = argResults?['json'] as bool? ?? false;
+
+    if (isJson) {
+      final jsonOutput = jsonEncode(todos.map((t) => t.toJson()).toList());
+      print(jsonOutput);
+      return;
+    }
+
+    if (!stdout.hasTerminal) {
+      for (final todo in todos) {
+        print(
+          '${todo.id}\t${todo.priority}\t${todo.status.label}\t${todo.title}',
+        );
+      }
+
+      return;
+    }
 
     final table = Table()
       ..borderColor = ConsoleColor.cyan
@@ -27,10 +53,10 @@ class ListCommand extends Command<void> {
       ..insertColumn(header: 'Priority')
       ..insertColumn(header: 'Status');
 
-    for (var todo in service.getTodos()) {
-      table.insertRow([todo.id, todo.title, todo.priority, todo.isDone]);
+    for (var todo in todos) {
+      table.insertRow([todo.id, todo.title, todo.priority, todo.status.label]);
     }
 
-    console.write(table.render());
+    print(table.render());
   }
 }

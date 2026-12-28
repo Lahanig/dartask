@@ -1,6 +1,7 @@
 import 'package:args/command_runner.dart';
 
 import '../services/todo_service.dart';
+import '../models/todo.dart';
 
 class EditCommand extends Command<void> {
   final TodoService service;
@@ -10,7 +11,7 @@ class EditCommand extends Command<void> {
 
   @override
   final description =
-      'Edit task: edit <id> [text] [-p priority] [-s true|false]';
+      'Edit task: edit <id> [text] [-p priority] [-s pending|in-progress|done]';
 
   EditCommand(this.service) {
     argParser
@@ -18,7 +19,7 @@ class EditCommand extends Command<void> {
       ..addOption(
         'status',
         abbr: 's',
-        help: 'New completion status (true or false)',
+        help: 'New completion status (pending|in-progress|done)',
       );
   }
 
@@ -46,9 +47,11 @@ class EditCommand extends Command<void> {
     }
 
     final rawStatus = argResults!['status'] as String?;
-    final bool? isDone = rawStatus != null ? bool.tryParse(rawStatus) : null;
+    final TodoStatus? status = rawStatus != null
+        ? TodoStatus.tryParse(rawStatus)
+        : null;
 
-    if (newTitle == null && priority == null && isDone == null) {
+    if (newTitle == null && priority == null && status == null) {
       usageException('Provide new text, -p, or -s to update the task.');
     }
 
@@ -56,12 +59,12 @@ class EditCommand extends Command<void> {
       id,
       newTitle: newTitle,
       newPriority: priority,
-      newStatus: isDone,
+      newStatus: status,
     );
 
     print(
       'Edited [#${edited.id}]: "${edited.title}" '
-      '(priority ${edited.priority}) (isDone ${edited.isDone})',
+      '(priority ${edited.priority}) (status ${edited.status.label})',
     );
   }
 }

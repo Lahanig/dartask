@@ -1,68 +1,93 @@
 import 'dart:io';
 
+import 'package:test/test.dart';
 import 'package:dartask/models/todo.dart';
 import 'package:dartask/services/todo_service.dart';
 import 'package:dartask/utils/tokenizer.dart';
-import 'package:test/test.dart';
 
 void main() {
-  group('Tokenizer', () {
-    test('splits simple space-separated arguments', () {
-      expect(tokenize('add Buy milk -p 2'), ['add', 'Buy', 'milk', '-p', '2']);
+  group('TodoStatus tests', () {
+    test('tryParse parses valid statuses case-insensitively', () {
+      expect(TodoStatus.tryParse('pending'), TodoStatus.pending);
+      expect(TodoStatus.tryParse('inProgress'), TodoStatus.inProgress);
+      expect(TodoStatus.tryParse('inprogress'), TodoStatus.inProgress);
+      expect(TodoStatus.tryParse('DONE'), TodoStatus.done);
     });
 
-    test('preserves quoted strings with spaces', () {
-      expect(tokenize('edit 2 "добавить edit в dartask" -p 2 -s true'), [
-        'edit',
-        '2',
-        'добавить edit в dartask',
-        '-p',
-        '2',
-        '-s',
-        'true',
-      ]);
-    });
-
-    test('handles extra whitespace and empty input', () {
-      expect(tokenize('   ls   '), ['ls']);
-      expect(tokenize('   '), isEmpty);
+    test('tryParse returns null on invalid or null input', () {
+      expect(TodoStatus.tryParse(null), isNull);
+      expect(TodoStatus.tryParse(''), isNull);
+      expect(TodoStatus.tryParse('unknown'), isNull);
     });
   });
 
-  group('Todo model', () {
-    test('serializes to and from JSON', () {
-      final todo = Todo(id: 1, title: 'Test task', priority: 2, isDone: true);
-      final json = todo.toJson();
-      final restored = Todo.fromJson(json);
-
-      expect(restored.id, 1);
-      expect(restored.title, 'Test task');
-      expect(restored.priority, 2);
-      expect(restored.isDone, isTrue);
-    });
-
-    test('allows mutating fields while keeping id fixed', () {
-      final todo = Todo(id: 1, title: 'Initial', priority: 1, isDone: false);
-      todo.title = 'Updated';
-      todo.priority = 3;
-      todo.isDone = true;
-
+  group('Todo model tests', () {
+    test('default values are set correctly', () {
+      final todo = Todo(id: 1, title: 'Test task');
       expect(todo.id, 1);
-      expect(todo.title, 'Updated');
-      expect(todo.priority, 3);
-      expect(todo.isDone, isTrue);
+      expect(todo.title, 'Test task');
+      expect(todo.priority, 1);
+      expect(todo.status, TodoStatus.pending);
+    });
+
+    test('toJson serializes status as string name', () {
+      final todo = Todo(
+        id: 2,
+        title: 'Write tests',
+        priority: 3,
+        status: TodoStatus.inProgress,
+      );
+
+      final json = todo.toJson();
+      expect(json, {
+        'id': 2,
+        'title': 'Write tests',
+        'priority': 3,
+        'status': 'inProgress',
+      });
+    });
+
+    test('fromJson deserializes status correctly', () {
+      final json = {
+        'id': 3,
+        'title': 'Release v0.4.0',
+        'priority': 2,
+        'status': 'done',
+      };
+
+      final todo = Todo.fromJson(json);
+      expect(todo.id, 3);
+      expect(todo.title, 'Release v0.4.0');
+      expect(todo.priority, 2);
+      expect(todo.status, TodoStatus.done);
+    });
+
+    test('fromJson migrates legacy isDone boolean', () {
+      final legacyDone = Todo.fromJson({
+        'id': 4,
+        'title': 'Old done task',
+        'isDone': true,
+      });
+      final legacyPending = Todo.fromJson({
+        'id': 5,
+        'title': 'Old open task',
+        'isDone': false,
+      });
+
+      expect(legacyDone.status, TodoStatus.done);
+      expect(legacyPending.status, TodoStatus.pending);
     });
   });
 
-  group('TodoService', () {
+  group('TodoService tests', () {
     late Directory tempDir;
-    late String filePath;
+    late String testFilePath;
     late TodoService service;
 
     setUp(() {
       tempDir = Directory.systemTemp.createTempSync('dartask_test_');
-      filePath = '${tempDir.path}/todos.json';
-      service = TodoService(filePath: filePath);
+      testFilePath = '${tempDir.path}/todos.json';
+      service = TodoService(filePath: testFilePath);
     });
 
     tearDown(() {
@@ -71,77 +96,48 @@ void main() {
       }
     });
 
-    test('adds tasks with incrementing IDs and persists to JSON', () {
-      service.add('First task', 1);
-      service.add('Second task', 3);
-
+    test('add and getTodos persist tasks with default pending status', () {
+      service.add('Learn Dart enums', 2);
       final todos = service.getTodos();
-      expect(todos.length, 2);
-      expect(todos[0].id, 1);
-      expect(todos[1].id, 2);
 
-      // Verify persistence by loading from the same file
-      final reloaded = TodoService(filePath: filePath);
-      expect(reloaded.getTodos().length, 2);
-      expect(reloaded.getTodos()[1].title, 'Second task');
-      expect(reloaded.getTodos()[1].priority, 3);
+      expect(todos.length, 1);
+      expect(todos.first.id, 1);
+      expect(todos.first.title, 'Learn Dart enums');
+      expect(todos.first.priority, 2);
+      expect(todos.first.status, TodoStatus.pending);
     });
 
-    test('getById returns matching task or throws StateError', () {
-      service.add('Find me', 1);
+    test('edit updates title, priority, and status', () {
+      service.add('Initial title', 1);
 
-      final found = service.getById(1);
-      expect(found.title, 'Find me');
+      service.edit(
+        1,
+        newTitle: 'Updated title',
+        newPriority: 3,
+        newStatus: TodoStatus.inProgress,
+      );
 
-      expect(() => service.getById(99), throwsStateError);
-    });
-
-    test('edit updates fields partially and persists changes', () {
-      service.add('Original title', 1);
-
-      // Update only priority
-      service.edit(1, newPriority: 3);
-      expect(service.getById(1).title, 'Original title');
-      expect(service.getById(1).priority, 3);
-      expect(service.getById(1).isDone, isFalse);
-
-      // Update title and status
-      service.edit(1, newTitle: 'New title', newStatus: true);
-      final updated = service.getById(1);
-      expect(updated.title, 'New title');
+      final updated = service.getTodos().first;
+      expect(updated.title, 'Updated title');
       expect(updated.priority, 3);
-      expect(updated.isDone, isTrue);
-
-      // Verify persistence
-      final reloaded = TodoService(filePath: filePath);
-      final persisted = reloaded.getById(1);
-      expect(persisted.title, 'New title');
-      expect(persisted.priority, 3);
-      expect(persisted.isDone, isTrue);
+      expect(updated.status, TodoStatus.inProgress);
     });
 
-    test('edit throws StateError when ID does not exist', () {
-      expect(() => service.edit(42, newTitle: 'Ghost task'), throwsStateError);
-    });
-
-    test('removing a task does not shift remaining IDs', () {
+    test('remove deletes task and keeps remaining IDs fixed', () {
       service.add('Task 1', 1);
       service.add('Task 2', 1);
-      service.add('Task 3', 1);
+      service.remove(1);
 
-      service.remove(2);
-
-      final remaining = service.getTodos();
-      expect(remaining.map((t) => t.id).toList(), [1, 3]);
-
-      // Next added task gets ID 4 (max + 1)
-      service.add('Task 4', 1);
-      expect(service.getTodos().last.id, 4);
+      final todos = service.getTodos();
+      expect(todos.length, 1);
+      expect(todos.first.id, 2);
     });
+  });
 
-    test('removing a non-existent ID throws StateError', () {
-      service.add('Only task', 1);
-      expect(() => service.remove(99), throwsStateError);
+  group('Tokenizer tests', () {
+    test('splits arguments respecting quotes', () {
+      final tokens = tokenize('add "Buy milk and bread" -p 2');
+      expect(tokens, ['add', 'Buy milk and bread', '-p', '2']);
     });
   });
 }

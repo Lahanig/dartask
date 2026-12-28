@@ -63,7 +63,12 @@ class TodoService {
     return true;
   }
 
-  Todo edit(int id, {String? newTitle, int? newPriority, bool? newStatus}) {
+  Todo edit(
+    int id, {
+    String? newTitle,
+    int? newPriority,
+    TodoStatus? newStatus,
+  }) {
     final todo = getById(id);
 
     if (newTitle != null) {
@@ -75,7 +80,7 @@ class TodoService {
     }
 
     if (newStatus != null) {
-      todo.isDone = newStatus;
+      todo.status = newStatus;
     }
 
     _save();
