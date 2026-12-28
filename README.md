@@ -11,7 +11,15 @@ A fast, lightweight CLI and interactive REPL task manager written in Dart for Li
 
 ## Installation
 
-### Arch Linux (PKGBUILD)
+### Arch Linux (Pre-built Release)
+
+Download the latest `.pkg.tar.zst` archive from the [GitHub Releases](https://github.com/Lahanig/dartask/releases) page and install it via `pacman`:
+
+```bash
+sudo pacman -U dartask-*.pkg.tar.zst
+```
+
+### Arch Linux (Build via PKGBUILD)
 
 Clone the repository and use the provided build script to package and install `dt`:
 
