@@ -31,6 +31,7 @@ class ListCommand extends Command<void> {
   ListCommand(this.service) {
     argParser.addFlag(
       'json',
+      abbr: 'j',
       negatable: false,
       help: 'Output the list of tasks in JSON format (convenient for widgets)',
     );
@@ -73,6 +74,10 @@ class ListCommand extends Command<void> {
         todo.priority.toString(),
         todo.status.label,
       ]);
+    }
+
+    if (todos.isEmpty) {
+      return print("No tasks found.");
     }
 
     print(table.render());

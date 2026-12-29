@@ -88,6 +88,23 @@ class TodoService {
     return todo;
   }
 
+  int clear({bool onlyDone = false}) {
+    final int initialCount = _todos.length;
+
+    if (onlyDone) {
+      _todos.removeWhere((todo) => todo.status == TodoStatus.done);
+    } else {
+      _todos.clear();
+    }
+
+    final int removeCount = initialCount - _todos.length;
+    if (removeCount > 0) {
+      _save();
+    }
+
+    return removeCount;
+  }
+
   Todo getById(int id) {
     final index = _todos.indexWhere((t) => t.id == id);
 
